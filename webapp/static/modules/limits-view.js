@@ -1,5 +1,5 @@
-import { money, showToast } from "./core.js?v=20261031-1";
-import { element, iconButton } from "./ui.js?v=20261031-1";
+import { money, showToast } from "./core.js?v=20261128-1";
+import { element, iconButton } from "./ui.js?v=20261128-1";
 
 export function renderLimits(planning, state) {
   const root = document.getElementById("category-limits-list");

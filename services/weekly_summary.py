@@ -22,8 +22,9 @@ def weekly_summary(user_id, today=None):
         current = row["created_at"][:10] >= start.isoformat()
         amount = float(row["amount"])
         if current:
-            totals[row["kind"]] += amount
-        if row["kind"] == "expense":
+            kind = "expense" if row["kind"] == "wallet_expense" else row["kind"]
+            totals[kind] += amount
+        if row["kind"] in ("expense", "wallet_expense"):
             category = normalize_expense_category(row["description"])
             if current:
                 categories[category] += amount

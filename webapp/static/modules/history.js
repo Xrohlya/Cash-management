@@ -1,4 +1,4 @@
-import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261031-1";
+import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261128-1";
 
 function renderHistory(items) {
   const root = document.getElementById("history");

@@ -1,4 +1,4 @@
-import { money } from "./core.js?v=20261031-1";
+import { money } from "./core.js?v=20261128-1";
 
 function renderSources(items) {
   const root = document.getElementById("sources-list");

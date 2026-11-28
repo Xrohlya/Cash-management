@@ -59,6 +59,7 @@ def analytics_payload(user_id: int):
         "period_start": stats["start"].isoformat(),
         "period_end": (stats["end"] - timedelta(days=1)).isoformat(),
         "as_of": date.today().isoformat(),
+        "expenses": round(stats["expenses"], 2),
         "average": round(stats["avg"], 2),
         "forecast": round(stats["forecast"], 2),
         "categories": [

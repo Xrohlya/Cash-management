@@ -41,7 +41,7 @@ def build_excel_report(user_id: int, start=None, end=None):
     summary.column_dimensions["B"].width = 20
     totals = {}
     for r in rows:
-        if r["kind"] == "expense": totals[r["description"]] = totals.get(r["description"],0)+float(r["amount"])
+        if r["kind"] in ("expense", "wallet_expense"): totals[r["description"]] = totals.get(r["description"],0)+float(r["amount"])
     for k,v in sorted(totals.items(), key=lambda x:x[1], reverse=True): cats.append([k,v])
     if totals:
         chart = BarChart(); chart.title = "Расходы по категориям"; chart.y_axis.title = "Рубли"; chart.x_axis.title = "Категория"

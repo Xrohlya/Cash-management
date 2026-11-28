@@ -1,4 +1,4 @@
-import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261031-1";
+import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261128-1";
 
 let library, latest, range = 14;
 const charts = new Map();
@@ -62,6 +62,9 @@ async function render() {
 
 export function renderExpenseCharts(analytics) {
   latest = analytics;
+  document.getElementById("statistics-total").textContent = new Intl.NumberFormat("ru-RU", {
+    maximumFractionDigits: 2,
+  }).format(analytics.expenses ?? analytics.categories.reduce((sum, item) => sum + Number(item.amount), 0)) + " ₽";
   render();
 }
 

@@ -50,12 +50,14 @@ def current_period_stats(user_id: int):
     categories = defaultdict(float)
     category_counts = defaultdict(int)
     daily = defaultdict(float)
-    income = mandatory = rent = saved = expenses = recurring = transferred = returned = 0.0
+    income = mandatory = rent = saved = expenses = main_expenses = recurring = transferred = returned = 0.0
     for r in rows:
         amount = float(r["amount"])
         kind = r["kind"]
-        if kind == "expense":
+        if kind in ("expense", "wallet_expense"):
             expenses += amount
+            if kind == "expense":
+                main_expenses += amount
             category = normalize_expense_category(r["description"])
             categories[category] += amount
             category_counts[category] += 1
@@ -70,11 +72,13 @@ def current_period_stats(user_id: int):
     days_elapsed = max(1, (date.today() - start).days + 1)
     days_total = max(1, (end - start).days)
     avg = expenses / days_elapsed
-    remaining = float(month["budget"]) - expenses - recurring - transferred + returned - rent - saved
-    forecast = remaining - max(0, avg) * max(0, (end - date.today()).days)
+    main_avg = main_expenses / days_elapsed
+    remaining = float(month["budget"]) - main_expenses - recurring - transferred + returned - rent - saved
+    forecast = remaining - max(0, main_avg) * max(0, (end - date.today()).days)
     return {
         "start": start, "end": end, "income": income, "mandatory": mandatory,
         "expenses": expenses, "recurring": recurring, "transferred": transferred, "returned": returned,
+        "main_expenses": main_expenses, "main_avg": main_avg,
         "rent": rent, "saved": saved, "remaining": remaining,
         "avg": avg, "forecast": forecast, "days_elapsed": days_elapsed,
         "days_total": days_total, "categories": dict(categories),
@@ -91,7 +95,7 @@ def comparison(user_id: int):
     with get_connection() as conn:
         row = conn.execute(
             "SELECT COALESCE(SUM(amount),0) total FROM transactions "
-            "WHERE user_id=? AND kind='expense' AND created_at>=? AND created_at<?",
+            "WHERE user_id=? AND kind IN ('expense','wallet_expense') AND created_at>=? AND created_at<?",
             (user_id, prev_start.isoformat(), prev_end.isoformat()),
         ).fetchone()
     previous = float(row["total"] or 0)
@@ -144,7 +148,7 @@ def financial_radar(
     with get_connection() as conn:
         spend_rows = conn.execute(
             "SELECT created_at,kind,amount,description FROM transactions "
-            "WHERE user_id=? AND kind IN ('expense','recurring','rent') ORDER BY created_at",
+            "WHERE user_id=? AND kind IN ('expense','wallet_expense','recurring','rent') ORDER BY created_at",
             (user_id,),
         ).fetchall()
         income_rows = conn.execute(

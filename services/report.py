@@ -75,7 +75,7 @@ def get_report_data(user_id: int, start: date, end: date):
             (user_id, start.isoformat(), end.isoformat()),
         ).fetchall()
 
-    expenses = [r for r in rows if r["kind"] == "expense"]
+    expenses = [r for r in rows if r["kind"] in ("expense", "wallet_expense")]
     recurring = [r for r in rows if r["kind"] == "recurring"]
     incomes = [r for r in rows if r["kind"] == "income"]
     mandatory = [r for r in rows if r["kind"] == "mandatory"]

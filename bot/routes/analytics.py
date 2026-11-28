@@ -32,8 +32,8 @@ async def cb_forecast(callback: CallbackQuery):
     stats = current_period_stats(callback.from_user.id)
     remaining_days = max(0, (stats["end"] - date.today()).days)
     text = ("📈 <b>ПРОГНОЗ</b>\n\n"
-            f"Текущие расходы: <b>{money(stats['expenses'])} ₽</b>\n"
-            f"Среднее: <b>{money(stats['avg'])} ₽/день</b>\n"
+            f"Текущие расходы основного бюджета: <b>{money(stats['main_expenses'])} ₽</b>\n"
+            f"Среднее: <b>{money(stats['main_avg'])} ₽/день</b>\n"
             f"Дней осталось: <b>{remaining_days}</b>\n\n"
             f"Доступно сейчас: <b>{money(stats['remaining'])} ₽</b>\n"
             f"Прогноз остатка к 19-му: <b>{money(max(0, stats['forecast']))} ₽</b>")
