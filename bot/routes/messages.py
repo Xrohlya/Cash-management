@@ -7,7 +7,7 @@ from database.repository import ensure_user, add_income, add_expense, find_incom
 from services.budget import money, available_budget
 from services.parser import parse_amount, parse_expense, looks_like_income, extract_date, strip_date_words
 from aiogram import Router
-from bot.routes.common import parse_expense_list, set_pending
+from bot.routes.common import parse_expense_list, set_pending, clear_pending
 
 router = Router(name="messages")
 
@@ -16,6 +16,7 @@ router = Router(name="messages")
 async def plain_text(message: Message):
     text = message.text.strip()
     user_id = message.from_user.id
+    clear_pending(user_id)
     ensure_user(user_id)
 
     if "\n" in text:
