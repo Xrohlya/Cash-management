@@ -12,6 +12,8 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from bot.interface import delete_user_message, edit_interface, send_transient, update_status
 from bot.routes.common import pending, set_pending, clear_pending
 from database.repository import add_expense, add_income, add_income_from_source, list_income_sources
+from database.accounts import list_extra_accounts
+from database.wallets import spend
 from services.formatting import money
 from services.text_matching import normalized
 from services.voice_operation import parse_voice_operation
@@ -22,7 +24,7 @@ _processing = False
 
 
 def prepare_operation(user_id, text):
-    operation = parse_voice_operation(text)
+    operation = parse_voice_operation(text, list_extra_accounts(user_id))
     operation["source"] = None
     if operation["kind"] == "income" and operation["source_hint"]:
         sources = list_income_sources(user_id)
@@ -66,9 +68,11 @@ async def receive_voice(message):
         source = operation["source"]
         lines = ["🎙 <b>Проверь распознавание</b>", f"«{escape(text)}»", "",
                  f"{'Доход' if operation['kind'] == 'income' else 'Расход'}: <b>{money(operation['amount'])} ₽</b>",
-                 "Счёт: Основной · сегодня"]
+                 f"Счёт: <b>{escape(operation.get('wallet_label', 'Основной'))}</b> · сегодня"]
         if operation["kind"] == "expense":
             lines.append(f"Категория: {escape(operation['description'])}")
+            if operation.get("wallet", "main") != "main":
+                lines.append(f"\n⚠️ Вы точно уверены? {money(operation['amount'])} ₽ будут списаны со счёта «{escape(operation['wallet_label'])}», а не с основного.")
         else:
             percent = source[2] if source else 0
             fee = round(operation["amount"] * percent / 100, 2)
@@ -100,6 +104,10 @@ async def receive_voice(message):
 def save_operation(user_id, operation, token):
     request_id = f"voice:{user_id}:{token}"
     if operation["kind"] == "expense":
+        if operation.get("wallet", "main") != "main":
+            spend(user_id, operation["wallet"], operation["amount"], operation["description"],
+                  request_id, expected_wallet_name=operation["wallet_label"])
+            return
         if not add_expense(user_id, operation["amount"], operation["description"], request_id=request_id):
             raise ValueError("Недостаточно доступных средств. Операция не сохранена.")
     elif operation["source"]:

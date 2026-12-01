@@ -72,13 +72,15 @@ def transfer(user_id, source, destination, amount, request_id):
         record(conn, user_id, kind, amount, " → ".join(names), "transfer", source, destination)
 
 
-def spend(user_id, wallet, amount, description, request_id):
+def spend(user_id, wallet, amount, description, request_id, *, expected_wallet_name=None):
     amount = amount_value(amount)
     ensure_month(user_id)
     key = month_key(user_id)
     with get_connection() as conn:
         lock_user(conn, user_id)
-        wallet_name(conn, user_id, wallet)
+        name = wallet_name(conn, user_id, wallet)
+        if expected_wallet_name is not None and name != expected_wallet_name:
+            raise ValueError("Название счёта изменилось. Отправь операцию заново и проверь счёт.")
         if not _claim_request(conn, user_id, request_id):
             return
         move_balance(conn, user_id, wallet, -amount, key)
