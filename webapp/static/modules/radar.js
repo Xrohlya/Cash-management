@@ -1,4 +1,4 @@
-import { money } from "./core.js?v=20261225-2";
+import { money } from "./core.js?v=20261225-3";
 
 function renderRadar(radar) {
   document.getElementById("safe-today").textContent = money(radar.safe_today);

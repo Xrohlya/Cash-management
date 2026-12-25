@@ -17,9 +17,14 @@ def state(user_id: int):
             "AND (t.kind='save' OR (w.operation='transfer' AND w.destination='savings'))",
             (user_id, snapshot["start"].isoformat(), end.isoformat()),
         ).fetchone()
+        today_total = conn.execute(
+            "SELECT COALESCE(SUM(amount),0) AS total FROM transactions WHERE user_id=? AND created_at>=? AND created_at<? AND kind IN ('expense','wallet_expense','rent','recurring')",
+            (user_id,date.today().isoformat(),(date.today()+timedelta(days=1)).isoformat()),
+        ).fetchone()
     return {
         "available": round(snapshot["remaining"], 2),
         "today": round(snapshot["spent_today"], 2),
+        "today_all": round(float(today_total["total"]),2),
         "daily_limit": round(snapshot["daily_limit"], 2),
         "days_left": max(1, snapshot["days_left"]),
         "spent": round(snapshot["spent"], 2),

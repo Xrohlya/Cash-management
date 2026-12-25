@@ -1,9 +1,9 @@
-import { financialDay, targetBalance, money } from "./core.js?v=20261225-2";
+import { financialDay, targetBalance, money } from "./core.js?v=20261225-3";
 
 function renderState(state) {
   document.getElementById("available").textContent = money(state.available);
   // Safe-to-spend is filled from the reconciled radar, not the raw daily division.
-  document.getElementById("today").textContent = money(state.today);
+  document.getElementById("today").textContent = money(state.today_all ?? state.today);
   document.getElementById("budget").textContent = money(state.budget);
   document.getElementById("opening-balance").textContent = money(state.opening_balance);
   document.getElementById("spent").textContent = money(state.spent);

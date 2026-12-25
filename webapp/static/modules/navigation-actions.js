@@ -1,6 +1,6 @@
-import { telegram, operation, selectTab, showToast } from "./core.js?v=20261225-2";
-import { load } from "./dashboard.js?v=20261225-2";
-import { revealBudgetSection } from "./home-navigation.js?v=20261225-2";
+import { telegram, operation, selectTab, showToast } from "./core.js?v=20261225-3";
+import { load } from "./dashboard.js?v=20261225-3";
+import { revealBudgetSection } from "./home-navigation.js?v=20261225-3";
 
 function initNavigationActions() {
   document.querySelectorAll("button[data-tab-target]").forEach((button) => {

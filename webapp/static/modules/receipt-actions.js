@@ -1,4 +1,4 @@
-import { telegram, operationLabels, operation, showToast } from "./core.js?v=20261225-2";
+import { telegram, operationLabels, operation, showToast } from "./core.js?v=20261225-3";
 
 function initReceiptActions() {
   function loadReceiptOcr() {

@@ -1,5 +1,5 @@
-import { api, showToast } from "../modules/core.js?v=20261225-2";
-import { element, refreshIcons, runAction } from "../modules/ui.js?v=20261225-2";
+import { api, showToast } from "../modules/core.js?v=20261225-3";
+import { element, refreshIcons, runAction } from "../modules/ui.js?v=20261225-3";
 
 let run, index = 0, ready = false, stepTimer, endTimer, claimed = false;
 const node = id => document.getElementById(id);

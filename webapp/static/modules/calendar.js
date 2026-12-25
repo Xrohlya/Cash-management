@@ -1,5 +1,5 @@
-import { money } from "./core.js?v=20261225-2";
-import { element } from "./ui.js?v=20261225-2";
+import { money } from "./core.js?v=20261225-3";
+import { element } from "./ui.js?v=20261225-3";
 
 export function renderCalendar(events) {
   const calendar = document.getElementById("money-calendar-list");

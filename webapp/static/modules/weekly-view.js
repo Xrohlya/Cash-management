@@ -1,5 +1,5 @@
-import { money } from "./core.js?v=20261225-2";
-import { element, dateLabel } from "./ui.js?v=20261225-2";
+import { money } from "./core.js?v=20261225-3";
+import { element, dateLabel } from "./ui.js?v=20261225-3";
 
 export function renderWeekly(weekly) {
   document.getElementById("week-period").textContent = `${dateLabel(weekly.start)} — ${dateLabel(weekly.end)}`;

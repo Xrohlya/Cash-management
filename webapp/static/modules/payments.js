@@ -1,4 +1,4 @@
-import { money } from "./core.js?v=20261225-2";
+import { money } from "./core.js?v=20261225-3";
 const dateText=v=>v?v.split("-").reverse().slice(0,2).join("."):"—";
 export function renderPayments(data){
  const root=document.getElementById("payments-overview");if(!root)return;

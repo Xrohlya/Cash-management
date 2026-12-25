@@ -1,7 +1,7 @@
-import { api, showToast } from "./core.js?v=20261225-2";
-import { load } from "./dashboard.js?v=20261225-2";
-import { requestConfirmation } from "./ui.js?v=20261225-2";
-import { revealBudgetSection } from "./home-navigation.js?v=20261225-2";
+import { api, showToast } from "./core.js?v=20261225-3";
+import { load } from "./dashboard.js?v=20261225-3";
+import { requestConfirmation } from "./ui.js?v=20261225-3";
+import { revealBudgetSection } from "./home-navigation.js?v=20261225-3";
 
 function initAccountsActions() {
   document.getElementById("account-form").addEventListener("submit", async (event) => {

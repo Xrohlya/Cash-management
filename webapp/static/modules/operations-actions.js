@@ -1,7 +1,7 @@
-import { renderState } from "./budget.js?v=20261225-2";
-import { telegram, operationLabels, operation, api, showToast } from "./core.js?v=20261225-2";
-import { load } from "./dashboard.js?v=20261225-2";
-import { createRequestGuard } from "./request-guard.js?v=20261225-2";
+import { renderState } from "./budget.js?v=20261225-3";
+import { telegram, operationLabels, operation, api, showToast } from "./core.js?v=20261225-3";
+import { load } from "./dashboard.js?v=20261225-3";
+import { createRequestGuard } from "./request-guard.js?v=20261225-3";
 
 function initOperationsActions() {
   const requestGuard=createRequestGuard("operation",telegram);

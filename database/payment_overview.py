@@ -45,6 +45,7 @@ def payment_overview(user_id,start,end,today=None):
         upcoming.append({"title":rule["title"],"amount":float(_money(rule["amount"])),"due":due.isoformat(),
                          "overdue":due<today,"in_period":start<=due<end,"last":last,"kind":rule["kind"]})
     upcoming.sort(key=lambda i:i["due"])
-    return {"housing":housing,"housing_total":total(housing),"last_housing":prior_housing,
+    today_total=total([r for r in rows if r["created_at"][:10]==today.isoformat()])
+    return {"today_total":today_total,"housing":housing,"housing_total":total(housing),"last_housing":prior_housing,
             "other_paid":other,"paid_total":float(_money(total(housing))+_money(total(other))),
             "upcoming":upcoming}

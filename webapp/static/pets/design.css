@@ -1,4 +1,4 @@
-@import url("./motion.css?v=20261225-2");
+@import url("./motion.css?v=20261225-3");
 
 .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tabbar button { padding-inline: 2px; font-size: 11px; }

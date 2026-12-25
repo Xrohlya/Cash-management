@@ -116,7 +116,7 @@ def status(user_id: int, snapshot: dict | None = None) -> str:
     lines=["💳 <b>МОЙ БЮДЖЕТ</b>",
            f"📅 {snapshot['start']:%d.%m} — {(snapshot['end']-timedelta(days=1)):%d.%m.%Y} · {snapshot['days_left']} дн.",
            "", "Доступно на основном",f"<b>{money(available)} ₽</b>",
-           f"Сегодня можно: <b>{money(radar['safe_today'])} ₽</b> · с основного потрачено {money(snapshot['spent_today'])} ₽",
+           f"Сегодня можно: <b>{money(radar['safe_today'])} ₽</b> · потрачено со всех счетов {money(p['today_total'])} ₽",
            "", "💼 <b>МОИ СЧЕТА</b>",f"🏦 Накопления · {money(savings)} ₽"]
     lines += [f"• {_safe_label(a['name'])} · {money(a['balance'])} ₽" for a in accounts]
     lines += [f"Всего на счетах: <b>{money(total)} ₽</b>","",

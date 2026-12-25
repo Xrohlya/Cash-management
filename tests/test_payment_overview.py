@@ -31,6 +31,7 @@ class PaymentViewTests(unittest.TestCase):
         self.assertEqual(data["upcoming"][0]["due"],"2027-01-15")
         self.assertIsNone(data["upcoming"][0]["last"])
         self.assertEqual(data["paid_total"],12000)
+        self.assertEqual(data["today_total"],12000)
         self.assertEqual(repository.get_status_snapshot(u)["remaining"],30000)
         text=status(u)
         self.assertIn("Квартира: <b>12 000 ₽",text)
