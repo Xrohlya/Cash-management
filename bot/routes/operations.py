@@ -24,9 +24,9 @@ async def cmd_income(message: Message):
     ensure_user(user_id)
     source = find_income_source(user_id, message.text)
     if source:
-        add_income_from_source(user_id, amount, source["id"], source["name"])
+        add_income_from_source(user_id, amount, source["id"], source["name"], request_id=f"tg:{message.chat.id}:{message.message_id}")
     else:
-        add_income(user_id, amount, 0)
+        add_income(user_id, amount, 0, request_id=f"tg:{message.chat.id}:{message.message_id}")
     await delete_user_message(message)
     await update_status(message, user_id)
 
@@ -46,7 +46,7 @@ async def cmd_expense(message: Message):
                 await delete_user_message(message)
                 await send_transient(message, f"⚠️ Сумма расходов {money(total)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
                 return
-            set_pending(user_id, "bulk_expense", items=items)
+            set_pending(user_id, "bulk_expense", items=items, request_id=f"tg:{message.chat.id}:{message.message_id}")
             lines = ["🧾 <b>Проверь расходы</b>\n"]
             for amount, description in items:
                 lines.append(f"• {description} — {money(amount)} ₽")
@@ -67,7 +67,9 @@ async def cmd_expense(message: Message):
         await send_transient(message, f"⚠️ Расход {money(amount)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
         return
 
-    add_expense(user_id, amount, description)
+    if not add_expense(user_id, amount, description, request_id=f"tg:{message.chat.id}:{message.message_id}"):
+        await send_transient(message, "Расход не записан: доступного остатка недостаточно.")
+        return
     await delete_user_message(message)
     await update_status(message, user_id)
 
@@ -90,7 +92,7 @@ async def cmd_expenses(message: Message):
         await send_transient(message, f"⚠️ Сумма расходов {money(total)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
         return
 
-    set_pending(user_id, "bulk_expense", items=items)
+    set_pending(user_id, "bulk_expense", items=items, request_id=f"tg:{message.chat.id}:{message.message_id}")
     lines = ["🧾 <b>Проверь расходы</b>\n"]
     for amount, description in items:
         lines.append(f"• {description} — {money(amount)} ₽")
@@ -113,7 +115,7 @@ async def cmd_rent(message: Message):
         await delete_user_message(message)
         await send_transient(message, f"⚠️ Нельзя учесть квартиру {money(amount)} ₽: доступно только {money(available)} ₽.", parse_mode="HTML")
         return
-    set_pending(user_id, "rent", amount)
+    set_pending(user_id, "rent", amount, request_id=f"tg:{message.chat.id}:{message.message_id}")
     await delete_user_message(message)
     await send_transient(
         message,
@@ -136,7 +138,7 @@ async def cmd_save(message: Message):
         await delete_user_message(message)
         await send_transient(message, f"⚠️ Нельзя отложить {money(amount)} ₽: доступно только {money(available)} ₽.", parse_mode="HTML")
         return
-    set_pending(user_id, "save", amount)
+    set_pending(user_id, "save", amount, request_id=f"tg:{message.chat.id}:{message.message_id}")
     await delete_user_message(message)
     await send_transient(
         message,
@@ -164,7 +166,7 @@ async def cb_confirm_rent(callback: CallbackQuery):
         await edit_interface(callback, "⚠️ К моменту подтверждения доступного бюджета уже недостаточно.")
         await answer_callback(callback)
         return
-    if not add_rent(user_id, amount):
+    if not add_rent(user_id, amount, request_id=operation.get("request_id")):
         await edit_interface(callback, "⚠️ К моменту подтверждения доступного бюджета уже недостаточно.")
         await answer_callback(callback)
         return
@@ -184,7 +186,7 @@ async def cb_confirm_save(callback: CallbackQuery):
         await edit_interface(callback, "⚠️ К моменту подтверждения доступного бюджета уже недостаточно.")
         await answer_callback(callback)
         return
-    if not add_to_savings(user_id, amount):
+    if not add_to_savings(user_id, amount, request_id=operation.get("request_id")):
         await edit_interface(callback, "⚠️ К моменту подтверждения доступного бюджета уже недостаточно.")
         await answer_callback(callback)
         return
@@ -206,7 +208,7 @@ async def cb_confirm_bulk_expense(callback: CallbackQuery):
         await edit_interface(callback, f"⚠️ К моменту подтверждения доступно только {money(available)} ₽, а нужно {money(total)} ₽.")
         await answer_callback(callback)
         return
-    if not add_bulk_expenses(user_id, items):
+    if not add_bulk_expenses(user_id, items, request_id=operation.get("request_id")):
         await edit_interface(callback, "⚠️ К моменту подтверждения доступного бюджета уже недостаточно.")
         await answer_callback(callback)
         return

@@ -1,8 +1,8 @@
-import { financialDay, targetBalance, money } from "./core.js?v=20261128-1";
+import { financialDay, targetBalance, money } from "./core.js?v=20261225-1";
 
 function renderState(state) {
   document.getElementById("available").textContent = money(state.available);
-  document.getElementById("daily-limit").textContent = money(state.daily_limit);
+  // Safe-to-spend is filled from the reconciled radar, not the raw daily division.
   document.getElementById("today").textContent = money(state.today);
   document.getElementById("budget").textContent = money(state.budget);
   document.getElementById("opening-balance").textContent = money(state.opening_balance);
@@ -23,7 +23,8 @@ function renderProfile(profile) {
   const name = profile?.first_name || "Пользователь";
   const hour = new Date().getHours();
   const welcome = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
-  document.getElementById("greeting").textContent = `${welcome}, ${name}`;
+  document.getElementById("greeting").textContent = "Мой бюджет";
+  document.getElementById("greeting").title = `${welcome}, ${name}`;
   document.getElementById("avatar").textContent = name.trim().slice(0, 2).toLocaleUpperCase("ru-RU");
   document.getElementById("today-date").textContent = new Intl.DateTimeFormat("ru-RU", {
     weekday: "long", day: "numeric", month: "long",

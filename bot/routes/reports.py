@@ -71,9 +71,14 @@ def history_text(user_id: int) -> str:
     if not rows:
         return "📋 История пока пустая."
     labels = {"income": "+ ДОХОД", "mandatory": "− 6%", "expense": "− РАСХОД", "recurring": "🔁 РЕГУЛЯРНЫЙ", "rent": "🏠 КВАРТИРА", "save": "🔒 НАКОПЛЕНИЯ"}
-    lines = ["📋 <b>Последние операции</b>\n"]
-    for row in rows:
+    from database.ledger_view import annotate_history
+    lines = ["📋 <b>Последние операции · порядок записи</b>\n"]
+    for row in annotate_history(user_id, rows):
         lines.append(history_line(row, labels))
+        if row["main_balance_after"] is not None and row["kind"] not in ("wallet_expense","wallet_transfer"):
+            lines.append(f"   Основной после: {money(row['main_balance_after'])} ₽")
+        for item in row["wallet_balances_after"]:
+            lines.append(f"   {escape(item['name'])} после: {money(item['balance'])} ₽")
     return "\n".join(lines)
 
 

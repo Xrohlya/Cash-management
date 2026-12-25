@@ -1,0 +1,68 @@
+/* Cash 2026-12: numbers first, minimal decoration, comfortable Telegram touch targets. */
+:root {
+  --bg:#0b1017; --surface:#141c25; --surface-raised:#1b2632;
+  --text:#f1f5f9; --muted:#aab9cb; --accent:#79c9fc;
+  --positive:#7ce2bf; --danger:#ff9ba9; --gold:#f5d589;
+  --line:rgba(164,184,205,.19); --glow-blue:none; --glow-green:none;
+}
+body { font-variant-numeric:tabular-nums; }
+.topbar { padding-top:max(12px,env(safe-area-inset-top),var(--tg-content-top,0px)); border-bottom:1px solid var(--line); box-shadow:none; gap:8px; }
+.profile-header { gap:9px; }
+.topbar h1 { text-shadow:none; font-size:17px; line-height:1.2; }
+.avatar { flex-basis:34px;width:34px;height:34px;box-shadow:none; border:1px solid var(--line); }
+.header-actions { gap:5px;margin:0; }
+.header-actions .icon-button { width:44px;height:44px;box-shadow:none; }
+.sync-state { margin:3px 0 0; font-size:11px; color:var(--muted); }
+.sync-state[data-state="fresh"] { color:var(--positive); }
+.sync-state[data-state="stale"] { color:var(--gold); }
+.tabbar button { min-height:56px;font-size:12px; }
+.tabbar button svg,.tabbar button.active { filter:none;box-shadow:none; }
+.balance-band { padding:20px 18px 16px;background:var(--surface);box-shadow:none;border-bottom:1px solid var(--line); }
+.balance-band > strong { font-size:clamp(29px,8vw,40px);text-shadow:none;letter-spacing:-.025em;margin:4px 0 10px; }
+.combined-balance { color:var(--muted);display:flex;justify-content:space-between;gap:12px;margin-bottom:15px;font-size:13px; }
+.combined-balance b { color:var(--text); }
+.limit-row { gap:12px; }
+.limit-row span { font-size:12px; }
+.budget-actions { grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 14px;gap:6px; }
+.budget-actions button { min-height:48px;flex-direction:column;gap:3px;border-radius:12px;box-shadow:none; }
+.budget-actions button:first-child { box-shadow:none; }
+.accounts-overview { padding:16px 18px 12px; }
+.accounts-summary { display:block; }
+.accounts-summary .account-card { padding:12px 0; background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0; }
+.accounts-summary .account-card:last-child { border-bottom:0; }
+.accounts-summary .account-card b { color:var(--text);font-weight:650; }
+.last-operations,.last-income { padding:16px 18px;border-bottom:1px solid var(--line); }
+.last-income p { color:var(--muted);margin:0 0 10px;font-size:13px; }
+.money-lines { margin:0; }
+.money-lines > div,.recent-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line); }
+.money-lines dt { color:var(--muted);font-size:13px; }
+.money-lines dd { margin:0;text-align:right;white-space:nowrap;font-weight:600; }
+.money-lines > div:last-child { padding-top:12px;color:var(--positive);font-weight:700; }
+.recent-row span { min-width:0;overflow-wrap:anywhere;font-size:14px; }
+.recent-row b { white-space:nowrap;font-size:14px; }
+.history-section h2 { margin-top:0; }
+.history-balance { grid-column:1 / -1;color:var(--muted);font-size:12px; }
+.history-filter { margin:12px 0 18px;display:block; }
+.history-filter select { margin-top:6px;width:100%; }
+.radar-section { padding:12px 18px; }
+.radar-summary { font-size:14px;min-height:36px;display:flex;align-items:center;cursor:pointer; }
+.radar-summary::after { content:"+";margin-left:auto;color:var(--accent);font-size:20px; }
+.radar-section[open] > .radar-summary::after { content:"−"; }
+.radar-section .section-heading { margin-top:12px; }
+.risk-pill,.primary,.primary:hover,.secondary:hover,.quick-expenses button,.goal-track i,.quick-add { box-shadow:none; }
+.planning-section h2,.weekly-section h2,.limits-section h2,.undo-section h2 { border-left:0;padding-left:0;text-shadow:none; }
+main { padding-bottom:max(28px,env(safe-area-inset-bottom),var(--tg-content-bottom,0px)); }
+#income-preview { display:block;margin-top:7px;color:var(--positive);font-size:12px; }
+@media (max-width:360px) {
+ .header-actions .icon-button { width:40px;height:44px; }
+ .topbar { padding-left:12px;padding-right:12px; }
+ .topbar h1 { font-size:16px; }
+ .budget-actions { gap:4px;padding:10px 9px; }
+ .budget-actions button { font-size:11px; }
+}
+
+.accounts-overview h2,.last-income h2,.last-operations h2 {border-left:0;padding-left:0;text-shadow:none;}
+.quick-add { width:44px;height:44px;right:max(10px,calc((100vw - 720px)/2 + 10px)); }
+#tab-expenses .history { padding-bottom:50px; }
+.history-item .history-edit { display:inline-flex;min-height:36px;align-items:center; }
+.history-item { padding:12px 0; }

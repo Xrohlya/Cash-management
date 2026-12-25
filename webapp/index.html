@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>Мой бюджет</title>
-  <link rel="stylesheet" href="/static/design.css?v=20261128-1">
-  <link rel="stylesheet" href="/static/pets/design.css?v=20261002-2">
-  <link rel="stylesheet" href="/static/pets/appearance.css?v=20261002-2">
-  <link rel="stylesheet" href="/static/pets/life.css?v=20261002-3">
-  <link rel="stylesheet" href="/static/styles/wallets.css?v=20261128-1">
-  <link rel="stylesheet" href="/static/styles/home.css?v=20261128-1">
-  <link rel="stylesheet" href="/static/styles/expense-charts.css?v=20261128-1">
+  <link rel="stylesheet" href="/static/design.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/pets/design.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/pets/appearance.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/pets/life.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/styles/wallets.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/styles/home.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/styles/expense-charts.css?v=20261225-1">
+  <link rel="stylesheet" href="/static/styles/cash-current.css?v=20261225-1">
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -20,22 +21,23 @@
     <div class="profile-header">
       <span class="avatar" id="avatar">—</span>
       <div>
-        <p class="eyebrow" id="today-date">Сегодня</p>
+        <p class="eyebrow" id="today-date" hidden>Сегодня</p>
         <h1 id="greeting">Мой бюджет</h1>
-        <p class="period-line" id="period">Финансовый месяц</p>
+        <p class="period-line" id="period">Финансовый месяц</p><p class="sync-state" id="sync-state" role="status" aria-live="polite">Обновляется…</p>
       </div>
     </div>
     <div class="header-actions">
       <button class="icon-button" id="refresh" type="button" aria-label="Обновить" title="Обновить"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+      <button class="icon-button" id="nav-pets" type="button" data-tab-target="pets" aria-controls="tab-pets" aria-label="Мой мир" title="Мой мир"><i data-lucide="paw-print" aria-hidden="true"></i></button>
       <button class="icon-button" id="nav-settings" type="button" data-tab-target="settings" aria-controls="tab-settings" aria-label="Настройки" title="Настройки"><i data-lucide="settings-2" aria-hidden="true"></i></button>
     </div>
   </header>
 
   <nav class="tabbar" role="tablist" aria-label="Разделы">
-    <button class="active" id="nav-budget" type="button" role="tab" data-tab-target="budget" aria-controls="tab-budget" aria-selected="true"><i data-lucide="wallet" aria-hidden="true"></i><span>Бюджет</span></button>
-    <button id="nav-expenses" type="button" role="tab" data-tab-target="expenses" aria-controls="tab-expenses" aria-selected="false"><i data-lucide="arrow-left-right" aria-hidden="true"></i><span>Операции</span></button>
+    <button class="active" id="nav-budget" type="button" role="tab" data-tab-target="budget" aria-controls="tab-budget" aria-selected="true"><i data-lucide="wallet" aria-hidden="true"></i><span>Главная</span></button>
+    <button id="nav-expenses" type="button" role="tab" data-tab-target="expenses" aria-controls="tab-expenses" aria-selected="false"><i data-lucide="arrow-left-right" aria-hidden="true"></i><span>История</span></button>
+    <button id="nav-analytics" type="button" role="tab" data-tab-target="analytics" aria-controls="tab-analytics" aria-selected="false"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Аналитика</span></button>
     <button id="nav-plans" type="button" role="tab" data-tab-target="plans" aria-controls="tab-plans" aria-selected="false"><i data-lucide="calendar-days" aria-hidden="true"></i><span>Планы</span></button>
-    <button id="nav-pets" type="button" role="tab" data-tab-target="pets" aria-controls="tab-pets" aria-selected="false"><i data-lucide="paw-print" aria-hidden="true"></i><span>Мой мир</span></button>
   </nav>
 
   <main>
@@ -54,6 +56,6 @@ $pets
     <h2>Откройте приложение из Telegram</h2>
     <p>Авторизация доступна через кнопку меню вашего бота.</p>
   </div>
-  <script src="/static/app.js?v=20261128-1" type="module"></script>
+  <script src="/static/app.js?v=20261225-1" type="module"></script>
 </body>
 </html>

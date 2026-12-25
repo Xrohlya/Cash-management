@@ -1,7 +1,8 @@
-import { money } from "./core.js?v=20261128-1";
+import { money } from "./core.js?v=20261225-1";
 
 function renderRadar(radar) {
   document.getElementById("safe-today").textContent = money(radar.safe_today);
+  const daily=document.getElementById("daily-limit");if(daily)daily.textContent=money(radar.safe_today);
   document.getElementById("reserved-total").textContent = money(radar.reserved);
   const { explanation, calculation } = radar;
   document.getElementById("projected-balance").textContent = explanation.title;

@@ -6,22 +6,22 @@ from config.settings import WEBAPP_URL, versioned_webapp_url
 def main_menu():
     rows = []
     if WEBAPP_URL:
-        rows.append([
-            InlineKeyboardButton(
-                text="Открыть приложение",
-                web_app=WebAppInfo(url=versioned_webapp_url(WEBAPP_URL)),
-            )
-        ])
-    rows.extend([
-        [InlineKeyboardButton(text="💳 Бюджет", callback_data="status"), InlineKeyboardButton(text="📆 Сегодня", callback_data="today")],
-        [InlineKeyboardButton(text="📋 История", callback_data="history"), InlineKeyboardButton(text="↻ Обновить", callback_data="status")],
-        [InlineKeyboardButton(text="❓ Помощь", callback_data="help")],
-    ])
+        url = versioned_webapp_url(WEBAPP_URL)
+        rows.append([InlineKeyboardButton(text="− Расход", web_app=WebAppInfo(url=url+"&action=expense")),
+                     InlineKeyboardButton(text="+ Доход", style="success", web_app=WebAppInfo(url=url+"&action=income"))])
+        rows.append([InlineKeyboardButton(text="↔ Перевод", web_app=WebAppInfo(url=url+"&action=transfer")),
+                     InlineKeyboardButton(text="📋 История", callback_data="history")])
+        rows.append([InlineKeyboardButton(text="Открыть приложение", style="primary", web_app=WebAppInfo(url=url))])
+    else:
+        rows.append([InlineKeyboardButton(text="📋 История", callback_data="history")])
+    rows.extend([[InlineKeyboardButton(text="📆 Сегодня", callback_data="today"), InlineKeyboardButton(text="↻ Обновить", callback_data="status")],
+                 [InlineKeyboardButton(text="Подробнее", callback_data="budget_details"), InlineKeyboardButton(text="❓ Помощь", callback_data="help")]])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def _section_menu(buttons):
-    rows = [row for row in main_menu().inline_keyboard if any(button.web_app for button in row)]
+    rows = [[button for button in row if button.text == "Открыть приложение"] for row in main_menu().inline_keyboard]
+    rows = [row for row in rows if row]
     rows.append(buttons)
     rows.append([InlineKeyboardButton(text="‹ Бюджет", callback_data="status")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -40,6 +40,6 @@ def history_menu():
 
 def confirm_keyboard(confirm_data: str, cancel_data: str = "cancel"):
     return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="✅ Подтвердить", callback_data=confirm_data),
+        InlineKeyboardButton(text="✅ Подтвердить", style="success", callback_data=confirm_data),
         InlineKeyboardButton(text="❌ Отмена", callback_data=cancel_data),
     ]])

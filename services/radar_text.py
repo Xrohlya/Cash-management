@@ -1,5 +1,9 @@
 """One explanation shared by Telegram and the Mini App."""
-from services.formatting import money
+from services.formatting import money as exact_money
+
+# Forecast estimates deliberately use whole rubles, unlike account balances.
+def money(value):
+    return exact_money(round(value))
 
 
 def explain_radar(radar):

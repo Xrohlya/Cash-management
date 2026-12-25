@@ -28,7 +28,7 @@ async def plain_text(message: Message):
                 await delete_user_message(message)
                 await send_transient(message, f"⚠️ Сумма расходов {money(total)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
                 return
-            set_pending(user_id, "bulk_expense", items=items)
+            set_pending(user_id, "bulk_expense", items=items, request_id=f"tg:{message.chat.id}:{message.message_id}")
             lines = ["🧾 <b>Проверь расходы</b>\n"]
             for amount, description in items:
                 lines.append(f"• {description} — {money(amount)} ₽")
@@ -42,7 +42,7 @@ async def plain_text(message: Message):
         if amount:
             source = find_income_source(user_id, text)
             if source:
-                add_income_from_source(user_id, amount, source["id"], source["name"])
+                add_income_from_source(user_id, amount, source["id"], source["name"], request_id=f"tg:{message.chat.id}:{message.message_id}")
             else:
                 from database.repository import list_income_sources
                 from services.text_matching import income_hint
@@ -51,7 +51,7 @@ async def plain_text(message: Message):
                 if sources and income_hint(text):
                     await suggest_income(message, amount, sources)
                     return
-                add_income(user_id, amount, 0)
+                add_income(user_id, amount, 0, request_id=f"tg:{message.chat.id}:{message.message_id}")
             await delete_user_message(message)
             await update_status(message, user_id)
             return
@@ -67,10 +67,13 @@ async def plain_text(message: Message):
                 await send_transient(message, f"⚠️ Расход {money(amount)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
                 return
             try:
-                add_expense(
+                if not add_expense(
                     user_id, amount, clean_description,
+                    request_id=f"tg:{message.chat.id}:{message.message_id}",
                     created_at=datetime.combine(parsed_day, datetime.min.time()).replace(hour=12),
-                )
+                ):
+                    await send_transient(message, "Расход не записан: недостаточно средств.")
+                    return
             except ValueError as error:
                 from html import escape
                 await delete_user_message(message)
@@ -85,7 +88,9 @@ async def plain_text(message: Message):
             await delete_user_message(message)
             await send_transient(message, f"⚠️ Расход {money(amount)} ₽ больше доступного бюджета ({money(available)} ₽).", parse_mode="HTML")
             return
-        add_expense(user_id, amount, description)
+        if not add_expense(user_id, amount, description, request_id=f"tg:{message.chat.id}:{message.message_id}"):
+            await send_transient(message, "Расход не записан: недостаточно средств.")
+            return
         await delete_user_message(message)
         await update_status(message, user_id)
         return

@@ -1,4 +1,15 @@
 <div class="tab-panel" id="tab-expenses" data-tab-panel="expenses" role="tabpanel" aria-labelledby="nav-expenses" hidden>
+      <section class="history-section history-details">
+        <h2>История операций</h2><p class="form-hint">Последние 100 записей, в порядке внесения. Расчётный остаток после записи показан для сверенного периода.</p><label class="history-filter">Счёт<select id="history-filter"><option value="">Все</option><option value="main">Основной</option><option value="savings">Накопления</option></select></label>
+        <div id="history" class="history" aria-live="polite"></div>
+      </section>
+      <section class="undo-section">
+        <h2>Последняя ручная операция</h2>
+        <p id="undo-summary" class="undo-summary">—</p>
+        <button class="secondary" id="open-undo" type="button" disabled><i data-lucide="undo-2" aria-hidden="true"></i>Отменить операцию</button>
+      </section>
+    </div>
+<div class="tab-panel" id="tab-analytics" data-tab-panel="analytics" role="tabpanel" aria-labelledby="nav-analytics" hidden>
       <section class="weekly-section">
         <div class="section-heading"><h2>Итоги недели</h2><small id="week-period">—</small></div>
         <div id="week-metrics" class="week-metrics"></div>
@@ -27,11 +38,6 @@
         </div>
         <details class="chart-breakdown" id="category-breakdown"><summary>Суммы по категориям</summary><div id="categories" class="categories"></div></details>
       </section>
-      <section class="undo-section">
-        <h2>Последняя ручная операция</h2>
-        <p id="undo-summary" class="undo-summary">—</p>
-        <button class="secondary" id="open-undo" type="button" disabled><i data-lucide="undo-2" aria-hidden="true"></i>Отменить операцию</button>
-      </section>
       <section class="limits-section">
         <h2>Лимиты категорий</h2>
         <form id="category-limit-form">
@@ -43,8 +49,4 @@
         </form>
         <div id="category-limits-list" class="planning-list"></div>
       </section>
-      <details class="history-section history-details">
-        <summary>Все операции</summary>
-        <div id="history" class="history" aria-live="polite"></div>
-      </details>
     </div>

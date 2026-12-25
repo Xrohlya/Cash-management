@@ -5,7 +5,7 @@ from pathlib import Path
 import database.db as db
 from database import repository
 from services.analytics import current_period_stats, financial_radar, get_goal, set_goal
-from services.budget import status
+from services.budget import status, detailed_status
 
 
 class RepositoryTest(unittest.TestCase):
@@ -61,7 +61,7 @@ class RepositoryTest(unittest.TestCase):
 
     def test_income_source_applies_its_own_percentage(self):
         repository.create_income_source(101, "Кафе", 6)
-        self.assertIn("Кафе — <b>0 ₽</b> за месяц", status(101))
+        self.assertIn("Кафе — <b>0 ₽</b> за месяц", detailed_status(101))
         source = repository.find_income_source(101, "получил 30000 кафе")
         self.assertIsNotNone(source)
         fee, net, created = repository.add_income_from_source(101, 30000, source["id"], "Кафе")
@@ -72,7 +72,7 @@ class RepositoryTest(unittest.TestCase):
         stats = repository.list_income_sources(101)[0]
         self.assertEqual(float(stats["gross_total"]), 30000)
         self.assertEqual(float(stats["withheld_total"]), 1800)
-        status_text = status(101)
+        status_text = detailed_status(101)
         self.assertIn("Кафе — <b>30 000 ₽</b> за месяц · удержание <b>6%</b>", status_text)
 
     def test_income_confirmation_rechecks_percentage_before_posting(self):
@@ -255,7 +255,7 @@ class RepositoryTest(unittest.TestCase):
 
         self.assertEqual(repository.get_status_snapshot(101)["target_balance"], 2500)
         self.assertEqual(repository.get_status_snapshot(202)["target_balance"], 0)
-        status_text = status(101)
+        status_text = detailed_status(101)
         self.assertIn("ФИНАНСОВЫЙ РАДАР", status_text)
         self.assertIn("Чтобы сохранить 2 500 ₽", status_text)
         from services.analytics import financial_radar

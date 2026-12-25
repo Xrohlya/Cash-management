@@ -63,6 +63,39 @@ def status_from_snapshot(snapshot: dict) -> str:
 
 def status(user_id: int, snapshot: dict | None = None) -> str:
     snapshot = snapshot or get_status_snapshot(user_id)
+    from database.ledger_view import ledger_view
+    from services.analytics import financial_radar
+    from database.repository import list_recurring_payments
+    v = ledger_view(user_id)
+    available, savings = snapshot["remaining"], snapshot["savings"]
+    accounts = v.get("accounts", [])
+    total = available + savings + sum(float(a["balance"]) for a in accounts)
+    radar = financial_radar(user_id, available, [dict(r) for r in list_recurring_payments(user_id)],
+                            target_balance=snapshot["target_balance"], period=(snapshot["start"],snapshot["end"]))
+    lines = ["💳 <b>ОСНОВНОЙ СЧЁТ</b>", f"<b>{money(available)} ₽</b>",
+             "", f"🏦 Накопления: {money(savings)} ₽"]
+    lines += [f"• {escape(a['name'])}: {money(a['balance'])} ₽" for a in accounts]
+    lines += [f"Всего на счетах: <b>{money(total)} ₽</b>", "",
+              f"📅 {snapshot['start']:%d.%m}–{(snapshot['end']-timedelta(days=1)):%d.%m.%Y}",
+              f"Можно потратить сегодня: <b>{money(radar['safe_today'])} ₽</b>"]
+    if v.get("verified") and abs(v["available"]-available)<0.005:
+        lines += ["", f"↪ Остаток на начало: {money(v['opening'])} ₽",
+                  f"Доход после удержаний: +{money(v['net'])} ₽",
+                  f"Расходы с основного: −{money(v['purchases']+v['rent']+v['recurring'])} ₽",
+                  f"Переводы с основного (нетто): {money(-v['transfers']-v['saved'])} ₽"]
+        last = v.get("last_income")
+        if last:
+            lines += ["", f"Последний доход · {escape(last['label'])} · {last['date'][8:10]}.{last['date'][5:7]}",
+                      f"До поступления: <b>{money(last['before'])} ₽</b>",
+                      f"После удержаний: +{money(last['net'])} ₽",
+                      f"После зачисления: {money(last['after'])} ₽"]
+    else:
+        lines += ["", "⚠️ Расшифровка периода пока не сверена. Доступный баланс показан из базы."]
+    return "\n".join(lines)
+
+
+def detailed_status(user_id: int, snapshot: dict | None = None) -> str:
+    snapshot = snapshot or get_status_snapshot(user_id)
     text = status_from_snapshot(snapshot)
     from services.analytics import financial_radar
     from database.repository import list_recurring_payments

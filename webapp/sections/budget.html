@@ -1,27 +1,51 @@
 <div class="tab-panel active" id="tab-budget" data-tab-panel="budget" role="tabpanel" aria-labelledby="nav-budget">
       <section class="balance-band" aria-labelledby="available-label">
-        <p id="available-label">Доступно</p>
+        <p id="available-label">Основной счёт</p>
         <strong id="available">—</strong>
+        <div class="combined-balance">Всего на счетах <b id="all-balances">—</b></div>
         <div class="limit-row">
-          <span>На день без резервов <b id="daily-limit">—</b></span>
+          <span>Можно потратить сегодня <b id="daily-limit">—</b></span>
           <span>Расходы сегодня <b id="today">—</b></span>
         </div>
       </section>
 
       <div class="budget-actions" aria-label="Действия со счетами">
-        <button type="button" data-budget-jump="operation-section"><i data-lucide="plus" aria-hidden="true"></i>Операция</button>
+        <button type="button" data-budget-jump="operation-section" data-start-kind="expense"><i data-lucide="minus" aria-hidden="true"></i>Расход</button>
+        <button type="button" data-budget-jump="operation-section" data-start-kind="income"><i data-lucide="plus" aria-hidden="true"></i>Доход</button>
         <button type="button" data-budget-jump="wallet-transfer-panel"><i data-lucide="arrow-left-right" aria-hidden="true"></i>Перевод</button>
         <button type="button" data-budget-jump="wallet-refund-panel"><i data-lucide="undo-2" aria-hidden="true"></i>Возврат</button>
       </div>
+      <section class="accounts-overview">
+        <div class="section-heading"><h2>Мои счета</h2><small>Накопления и остальные</small></div>
+        <div id="accounts-summary" class="accounts-summary"></div>
+      </section>
+
+
+
+      <section class="last-income" id="salary-card" hidden>
+        <div class="section-heading"><h2>Последнее поступление</h2><small id="salary-date"></small></div>
+        <p id="salary-source"></p><dl class="money-lines">
+          <div><dt>До поступления</dt><dd id="salary-before">—</dd></div>
+          <div><dt>Доход</dt><dd id="salary-gross">—</dd></div>
+          <div><dt>Удержание</dt><dd id="salary-fee">—</dd></div>
+          <div><dt>Зачислено</dt><dd id="salary-net">—</dd></div>
+          <div><dt>После зачисления</dt><dd id="salary-after">—</dd></div>
+        </dl>
+      </section>
+      <section class="last-operations">
+        <div class="section-heading"><h2>Последние операции</h2><button class="text-button" type="button" data-tab-target="expenses">Все →</button></div>
+        <div id="recent-home" class="history"></div>
+      </section>
       <details class="budget-breakdown">
         <summary>Сводка за период<i data-lucide="chevron-down" aria-hidden="true"></i></summary>
       <section class="metrics" aria-label="Сводка">
         <article><span>Входящий остаток</span><b id="opening-balance">—</b></article>
         <article><span>Доход после удержаний</span><b id="budget">—</b></article>
-        <article><span>Расходы</span><b id="spent">—</b></article>
+        <article><span>Расходы с основного</span><b id="spent">—</b></article>
+        <article><span>Переводы с основного (нетто)</span><b id="net-transfers">—</b></article>
         <article><span>Регулярные</span><b id="recurring">—</b></article>
         <article><span>Квартира</span><b id="rent">—</b></article>
-        <article><span>Накопления</span><b id="savings">—</b></article>
+        <article><span>Накопления всего</span><b id="savings">—</b></article>
         <article><span>В накопления за период</span><b id="savings-transferred">—</b></article>
       </section>
       </details>
@@ -31,12 +55,13 @@
         <button type="button" data-planning-jump="scenario-section"><i data-lucide="git-branch" aria-hidden="true"></i>А что, если…</button>
       </div>
       <button class="budget-limit-notice" id="budget-limit-notice" type="button" hidden></button>
-      <section class="radar-section" aria-labelledby="radar-title">
+      <details class="radar-section" aria-labelledby="radar-title">
+        <summary class="radar-summary">Прогноз и резерв бюджета</summary>
         <div class="section-heading">
           <h2 id="radar-title">Финансовый радар</h2>
           <span class="risk-pill" id="risk-pill">Расчёт</span>
         </div>
-        <div class="radar-hero">
+        <div class="radar-hero" hidden>
           <div><span>Безопасно потратить сегодня</span><strong id="safe-today">—</strong></div>
         </div>
         <p class="radar-projection"><b id="projected-balance">—</b></p>
@@ -63,7 +88,7 @@
           <article><span>Оставить к концу</span><b id="target-balance-radar">—</b><small>Личный резерв</small></article>
         </div>
         </details>
-      </section>
+      </details>
 
       
 
@@ -72,17 +97,10 @@
         <div><b id="upcoming-amount">—</b><small id="upcoming-date">—</small></div>
       </section>
 
-      <section class="accounts-overview">
-        <div class="section-heading"><h2>Мои счета</h2><small>Основной и дополнительные</small></div>
-        <div id="accounts-summary" class="accounts-summary"></div>
-      </section>
-
       <section class="sources-overview">
         <div class="section-heading"><h2>Источники дохода</h2><small>За текущий период</small></div>
         <div id="sources-overview" class="sources-overview-list"></div>
-      </section>
-
-      <section class="operation-section" id="operation-section">
+      </section>      <section class="operation-section" id="operation-section">
         <h2>Новая операция</h2>
         <div class="quick-expenses" id="quick-expenses" aria-label="Частые расходы">
           <button type="button" data-quick-expense="Кафе">Кофе</button>
@@ -96,6 +114,7 @@
           <button type="button" data-kind="save">Отложить</button>
         </div>
         <form id="operation-form">
+          <label id="income-source-control" hidden><span>Источник дохода</span><select id="income-source"><option value="">Без источника · 0%</option></select><small id="income-preview"></small></label>
           <label id="expense-wallet-control"><span>Счёт для расхода</span><select id="expense-wallet"><option value="main">Основной</option></select></label>
           <div class="receipt-scan" id="operation-receipt-control">
             <input id="receipt-photo" type="file" accept="image/*" capture="environment" hidden>

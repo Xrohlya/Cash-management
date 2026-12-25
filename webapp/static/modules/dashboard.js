@@ -1,33 +1,50 @@
-import { renderAccounts } from "./accounts.js?v=20261128-1";
-import { renderState } from "./budget.js?v=20261128-1";
-import { api, money } from "./core.js?v=20261128-1";
-import { renderHistory, renderCategories } from "./history.js?v=20261128-1";
-import { renderExpenseCharts } from "./expense-charts.js?v=20261128-1";
-import { renderRadar } from "./radar.js?v=20261128-1";
-import { renderRecurring, renderUpcomingPayment } from "./recurring.js?v=20261128-1";
-import { renderSources, renderSourcesOverview } from "./sources.js?v=20261128-1";
-import { store } from "./store.js?v=20261128-1";
-import { renderPlans } from "./plans-view.js?v=20261128-1";
-import { renderLimits } from "./limits-view.js?v=20261128-1";
-import { renderWeekly } from "./weekly-view.js?v=20261128-1";
-import { renderUndo } from "./undo-actions.js?v=20261128-1";
-import { refreshCalculators } from "./calculators.js?v=20261128-1";
-import { refreshIcons } from "./ui.js?v=20261128-1";
-import { renderCalendar } from "./calendar.js?v=20261128-1";
+import { renderAccounts } from "./accounts.js?v=20261225-1";
+import { renderState } from "./budget.js?v=20261225-1";
+import { api, money } from "./core.js?v=20261225-1";
+import { renderHistory, renderCategories, renderRecentHome } from "./history.js?v=20261225-1";
+import { renderExpenseCharts } from "./expense-charts.js?v=20261225-1";
+import { renderRadar } from "./radar.js?v=20261225-1";
+import { renderRecurring, renderUpcomingPayment } from "./recurring.js?v=20261225-1";
+import { renderSources, renderSourcesOverview } from "./sources.js?v=20261225-1";
+import { store } from "./store.js?v=20261225-1";
+import { renderPlans } from "./plans-view.js?v=20261225-1";
+import { renderLimits } from "./limits-view.js?v=20261225-1";
+import { renderWeekly } from "./weekly-view.js?v=20261225-1";
+import { renderUndo } from "./undo-actions.js?v=20261225-1";
+import { refreshCalculators } from "./calculators.js?v=20261225-1";
+import { refreshIcons } from "./ui.js?v=20261225-1";
+import { renderCalendar } from "./calendar.js?v=20261225-1";
 
 let loadSequence = 0;
 
 async function load() {
   const sequence = ++loadSequence;
-  const dashboard = await api("/api/dashboard");
+  const sync=document.getElementById("sync-state");
+  if(sync){sync.dataset.state="loading";sync.textContent="Обновляется…";}
+  let dashboard;
+  try {dashboard=await api("/api/dashboard");}
+  catch(error){if(sequence===loadSequence&&sync){sync.dataset.state="stale";sync.textContent=sync.dataset.last ? "Нет связи · данные на "+sync.dataset.last : "Нет связи · баланс не загружен";}throw error;}
   if (sequence !== loadSequence) return;
   store.dashboard = dashboard;
   const { state, analytics, recurring, accounts } = dashboard;
-  const history = [...dashboard.transactions, ...dashboard.planning.undo_history].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const history = [...dashboard.transactions, ...dashboard.planning.undo_history];
+  // Ledger rows use insertion order, not ambiguous historical local clocks.
+  const select=document.getElementById("history-filter");
+  if(select){const previous=select.value;select.replaceChildren(...[["","Все счета"],["main","Основной"],["savings","Накопления"],...accounts.map(a=>["account:"+a.id,a.name])].map(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;return o;}));select.value=previous;}
+  const ledger=dashboard.ledger||{};
+  const salary=document.getElementById("salary-card"),last=ledger.last_income;
+  salary.hidden=!(ledger.verified&&last);
+  if(!salary.hidden){
+    document.getElementById("salary-date").textContent=last.date.split("-").reverse().join(".");
+    document.getElementById("salary-source").textContent=last.label;
+    for(const k of ["before","gross","fee","net","after"])document.getElementById("salary-"+k).textContent=money(k==="fee"?last.withheld:last[k]);
+  }
+  document.getElementById("net-transfers").textContent=ledger.verified?money(Number(ledger.transfers)+Number(ledger.saved)):"—";
   const sources = dashboard.income_sources;
   renderState(state);
   renderRadar(dashboard.radar);
   renderHistory(history);
+  renderRecentHome(dashboard.transactions);
   renderCategories(analytics.categories);
   renderExpenseCharts(analytics);
   renderRecurring(recurring);
@@ -45,6 +62,7 @@ async function load() {
   refreshCalculators();
   refreshIcons();
   document.dispatchEvent(new CustomEvent("cash:dashboard", { detail: dashboard }));
+  if(sync){sync.dataset.state="fresh";sync.dataset.last=new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"}).format(new Date());sync.textContent="Обновлено "+sync.dataset.last+" МСК";}
 }
 
 export { load };

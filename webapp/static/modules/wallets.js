@@ -1,7 +1,8 @@
-import { api, money, showToast } from "./core.js?v=20261128-1";
-import { bindForm, requestConfirmation } from "./ui.js?v=20261128-1";
-import { load } from "./dashboard.js?v=20261128-1";
-import { revealBudgetSection } from "./home-navigation.js?v=20261128-1";
+import { api, money, showToast, telegram } from "./core.js?v=20261225-1";
+import { bindForm, requestConfirmation } from "./ui.js?v=20261225-1";
+import { load } from "./dashboard.js?v=20261225-1";
+import { createRequestGuard } from "./request-guard.js?v=20261225-1";
+import { revealBudgetSection } from "./home-navigation.js?v=20261225-1";
 
 function fillSelect(id, options) {
   const select = document.getElementById(id);
@@ -46,7 +47,7 @@ export function initWallets() {
     document.getElementById("wallet-refund-amount").focus({ preventScroll: true });
   });
   for (const [form, kind] of [["wallet-transfer-form", "transfer"], ["wallet-refund-form", "refund"]]) {
-    let pending;
+    const requestGuard=createRequestGuard(kind,telegram);
     bindForm(form, async () => {
       const body = kind === "transfer" ? {
         source: document.getElementById("wallet-source").value,
@@ -56,13 +57,16 @@ export function initWallets() {
         original_id: Number(document.getElementById("wallet-original").value),
         amount: Number(document.getElementById("wallet-refund-amount").value),
       };
+      if(!Number.isFinite(body.amount)||body.amount<=0){showToast("Введите положительную сумму");return;}
       if (!await requestConfirmation(`${kind === "transfer" ? "Перевести" : "Вернуть на исходный счёт"} ${money(body.amount)}?`)) return;
       const signature = JSON.stringify(body);
-      if (pending?.signature !== signature) pending = { signature, request_id: crypto.randomUUID() };
-      await api(`/api/wallets/${kind}`, { method: "POST", body: JSON.stringify({ ...body, request_id: pending.request_id }) });
-      pending = null;
-      await load();
-      showToast(kind === "transfer" ? "Перевод выполнен. Доходы и расходы не увеличены." : "Возврат учтён, деньги вернулись на исходный счёт.");
+      const ticket=await requestGuard.claim(signature);
+      await api(`/api/wallets/${kind}`, { method: "POST", body: JSON.stringify({ ...body, request_id: ticket.id }) });
+      requestGuard.finish(ticket);
+      document.getElementById(kind === "transfer" ? "wallet-transfer-amount" : "wallet-refund-amount").value = "";
+      const success = kind === "transfer" ? "Перевод выполнен." : "Возврат учтён.";
+      try { await load(); showToast(success); }
+      catch (_) { showToast(success+" Экран не обновился; нажмите «Обновить»."); }
     });
   }
 }

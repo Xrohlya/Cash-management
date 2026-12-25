@@ -6,6 +6,9 @@ class Operation(BaseModel):
     amount: float = Field(gt=0, le=1_000_000_000)
     description: str = Field(default="", max_length=255)
     request_id: str = Field(min_length=8, max_length=100)
+    source_id: int | None = Field(default=None, gt=0)
+    expected_source_name: str | None = Field(default=None, max_length=80)
+    expected_withholding_percent: float | None = Field(default=None, ge=0, le=100)
 
 
 class PeriodSettings(BaseModel):

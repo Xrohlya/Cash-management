@@ -10,6 +10,10 @@ export function revealBudgetSection(id) {
 
 export function initHomeNavigation() {
   document.querySelectorAll("[data-budget-jump]").forEach((button) => {
-    button.addEventListener("click", () => revealBudgetSection(button.dataset.budgetJump));
+    button.addEventListener("click", () => {
+      if(button.dataset.startKind) document.querySelector(`#operation-kind [data-kind="${button.dataset.startKind}"]`)?.click();
+      revealBudgetSection(button.dataset.budgetJump);
+      if(button.dataset.startKind)document.getElementById("amount")?.focus({preventScroll:true});
+    });
   });
 }

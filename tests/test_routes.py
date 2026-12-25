@@ -57,6 +57,19 @@ class ApiRoutesTest(unittest.TestCase):
         self.assertEqual(other["radar"]["calculation"]["available"], 0)
         self.assertEqual(other["transactions"], [])
 
+    def test_salary_source_is_confirmed_and_idempotent(self):
+        repository.create_income_source(self.user_id,"Канал",6)
+        source=repository.list_income_sources(self.user_id)[0]
+        data={"amount":10000,"description":"","source_id":source["id"],"expected_source_name":"Канал","expected_withholding_percent":6,"request_id":"salary-test"}
+        for _ in range(2):
+            response=self.client.post("/api/income",json=data)
+            self.assertEqual(response.status_code,200,response.text)
+            self.assertEqual(response.json()["available"],9400)
+        dash=self.client.get("/api/dashboard").json()
+        self.assertEqual(dash["ledger"]["last_income"]["before"],0)
+        self.assertEqual(dash["ledger"]["last_income"]["net"],9400)
+        self.assertEqual(len(dash["transactions"]),2)
+
     def test_account_transfer_keeps_expenses_separate(self):
         repository.add_income(101, 1000, 0)
         response = self.client.post("/api/accounts", json={"name": "Reserve"})
@@ -101,4 +114,4 @@ class TelegramRoutesTest(unittest.IsolatedAsyncioTestCase):
     def test_fallback_is_last_and_all_workflows_are_registered(self):
         self.assertEqual(router.sub_routers[-1].message.handlers[-1].callback.__name__, "plain_text")
         self.assertEqual(sum(len(child.message.handlers) for child in router.sub_routers), 21)
-        self.assertEqual(sum(len(child.callback_query.handlers) for child in router.sub_routers), 21)
+        self.assertEqual(sum(len(child.callback_query.handlers) for child in router.sub_routers), 22)

@@ -1,10 +1,7 @@
-import { money } from "./core.js?v=20261128-1";
+import { money } from "./core.js?v=20261225-1";
 
 function renderAccounts(items, state) {
   const root = document.getElementById("accounts-summary");
-  const primary = document.createElement("article");
-  primary.className = "account-card primary-account";
-  primary.innerHTML = `<div><strong>Основной</strong><small>Главный счёт</small></div><b>${money(state.available)}</b>`;
   const extra = items.map((item) => {
     const card = document.createElement("article");
     card.className = "account-card";
@@ -25,7 +22,11 @@ function renderAccounts(items, state) {
     card.append(info, amount, transfer);
     return card;
   });
-  root.replaceChildren(primary, ...extra);
+  const savings = document.createElement("article");
+  savings.className="account-card";
+  savings.innerHTML=`<div><strong>Накопления</strong><small>Отдельно от основного</small></div><b>${money(state.savings)}</b>`;
+  root.replaceChildren(savings, ...extra);
+  document.getElementById("all-balances").textContent=money(Number(state.available)+Number(state.savings)+items.reduce((sum,row)=>sum+Number(row.balance),0));
 
   document.getElementById("account-limit").textContent = `${items.length} из 3`;
   const settingsRoot = document.getElementById("accounts-settings-list");

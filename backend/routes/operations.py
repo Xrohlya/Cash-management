@@ -55,13 +55,17 @@ def api_income(
     background_tasks: BackgroundTasks,
     user_id: int = Depends(current_user),
 ):
-    add_income(
-        user_id,
-        op.amount,
-        0,
-        op.description or "Доход",
-        op.request_id,
-    )
+    if op.source_id is not None:
+        from database.income_sources import add_income_from_source
+        if op.expected_source_name is None or op.expected_withholding_percent is None:
+            raise HTTPException(400, "Выберите источник заново для проверки удержания.")
+        try:
+            add_income_from_source(user_id, op.amount, op.source_id, op.description or op.expected_source_name,
+                                   request_id=op.request_id, expected_source=(op.expected_source_name, op.expected_withholding_percent))
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+    else:
+        add_income(user_id, op.amount, 0, op.description or "Доход", op.request_id)
     schedule_telegram_refresh(background_tasks, user_id)
     return state(user_id)
 

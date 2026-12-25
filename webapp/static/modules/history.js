@@ -1,6 +1,23 @@
-import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261128-1";
+import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261225-1";
 
+let fullHistory=[];
+function filterHistory(items, account) {
+  if(!account)return items;
+  return items.filter(r=>{
+    if(r.kind==="cancelled")return false;
+    if(r.wallet===account || r.destination===account)return true;
+    if(account==="main")return !r.wallet && ["income","mandatory","expense","recurring","rent","save","account_transfer","account_return"].includes(r.kind);
+    if(account==="savings")return r.kind==="save";
+    return false;
+  });
+}
 function renderHistory(items) {
+  fullHistory=items;
+  const select=document.getElementById("history-filter");
+  if(select && !select.dataset.bound){
+    select.dataset.bound="1";select.addEventListener("change",()=>renderHistory(fullHistory));
+  }
+  items=filterHistory(items,select?.value||"");
   const root = document.getElementById("history");
   if (!items.length) {
     root.innerHTML = '<p class="empty">Операций пока нет</p>';
@@ -13,13 +30,19 @@ function renderHistory(items) {
     title.textContent = item.description || kindLabels[item.kind] || item.kind;
     const amount = document.createElement("b");
     const positive = item.kind === "income" || Number(item.amount) < 0;
-    const transfer = item.wallet_operation === "transfer" || ["account_transfer", "account_return", "wallet_transfer"].includes(item.kind);
+    const transfer = item.wallet_operation === "transfer" || ["save","account_transfer", "account_return", "wallet_transfer"].includes(item.kind);
     amount.className = transfer ? "" : positive ? "positive" : "negative";
-    amount.textContent = `${item.kind === "cancelled" || transfer ? "" : positive ? "+" : "−"}${money(Math.abs(item.amount))}`;
+    amount.textContent = `${item.kind === "cancelled" ? "" : transfer ? "↔ " : positive ? "+" : "−"}${money(Math.abs(item.amount))}`;
     const meta = document.createElement("time");
     const label = item.wallet_operation === "refund" ? "Возврат покупки" : item.wallet_operation === "transfer" ? "Перевод" : item.kind === "wallet_expense" ? "Расход с другого счёта" : kindLabels[item.kind] || item.kind;
     meta.textContent = `${label} · ${shortDate(item.created_at)}`;
     row.append(title, amount, meta);
+    if(item.main_balance_after != null && item.kind!=="cancelled" && !["wallet_expense","wallet_transfer"].includes(item.kind)){
+      const balance=document.createElement("small");balance.className="history-balance";balance.textContent=`Основной после: ${money(item.main_balance_after)}`;row.append(balance);
+    }
+    for(const entry of item.wallet_balances_after||[]){
+      const b=document.createElement("small"); b.className="history-balance";b.textContent=`${entry.name} после: ${money(entry.balance)}`;row.append(b);
+    }
     if (["expense", "wallet_expense"].includes(item.kind) && item.amount > 0) {
       const refund = document.createElement("button");
       refund.type = "button";
@@ -66,4 +89,16 @@ function renderCategories(items) {
   }));
 }
 
-export { renderHistory, renderCategories };
+function renderRecentHome(items){
+ const root=document.getElementById("recent-home");
+ if(!root)return;
+ root.replaceChildren(...items.filter(x=>x.kind!=="cancelled").slice(0,3).map(r=>{
+  const row=document.createElement("article");row.className="recent-row";
+  const label=document.createElement("span");label.textContent=r.description;
+  const amount=document.createElement("b");const pos=r.kind==="income"||Number(r.amount)<0;const transfer=r.wallet_operation==="transfer"||["save","account_transfer","account_return","wallet_transfer"].includes(r.kind);
+  amount.textContent=(transfer?"↔ ":pos?"+":"−")+money(Math.abs(Number(r.amount)));amount.className=transfer?"":pos?"positive":"negative";
+  row.append(label,amount);return row;
+ }));
+ if(!root.children.length)root.textContent="Пока нет операций";
+}
+export { renderHistory, renderCategories, renderRecentHome };

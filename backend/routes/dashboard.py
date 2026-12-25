@@ -7,6 +7,7 @@ from services.planning import planning_payload
 from backend.auth import current_user
 from backend.payloads import analytics_payload, state
 from fastapi import APIRouter
+from database.ledger_view import ledger_view, annotate_history
 
 router = APIRouter()
 
@@ -19,10 +20,14 @@ def api_state(user_id: int = Depends(current_user)):
 @router.get("/api/dashboard")
 def api_dashboard(user_id: int = Depends(current_user)):
     current_state = state(user_id)
+    ledger = ledger_view(user_id)
+    if ledger["verified"] and abs(ledger["available"]-current_state["available"])>=0.005:
+        ledger.update(verified=False, balances={}, wallet_balances={}, last_income=None)
     recurring = [dict(row) for row in list_recurring_payments(user_id)]
     result = {
         "state": current_state,
-        "transactions": [dict(row) for row in recent_transactions(user_id, 30)],
+        "transactions": annotate_history(user_id, recent_transactions(user_id, 100), ledger),
+        "ledger": {k:v for k,v in ledger.items() if k not in ("balances","wallet_balances","accounts")},
         "analytics": analytics_payload(user_id),
         "radar": financial_radar(
             user_id,
@@ -48,7 +53,7 @@ def api_transactions(
     limit: int = Query(default=30, ge=1, le=100),
     user_id: int = Depends(current_user),
 ):
-    return [dict(row) for row in recent_transactions(user_id, limit)]
+    return annotate_history(user_id, recent_transactions(user_id, limit))
 
 
 @router.get("/api/analytics")

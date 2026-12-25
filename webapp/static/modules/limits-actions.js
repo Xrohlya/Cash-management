@@ -1,11 +1,11 @@
-import { api, selectTab, showToast } from "./core.js?v=20261128-1";
-import { load } from "./dashboard.js?v=20261128-1";
-import { store } from "./store.js?v=20261128-1";
-import { bindForm, runAction, requestConfirmation } from "./ui.js?v=20261128-1";
+import { api, selectTab, showToast } from "./core.js?v=20261225-1";
+import { load } from "./dashboard.js?v=20261225-1";
+import { store } from "./store.js?v=20261225-1";
+import { bindForm, runAction, requestConfirmation } from "./ui.js?v=20261225-1";
 
 export function initLimitsActions() {
   document.getElementById("budget-limit-notice").addEventListener("click", () => {
-    selectTab("expenses");
+    selectTab("analytics");
     document.querySelector(".limits-section").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   bindForm("category-limit-form", async (form) => {

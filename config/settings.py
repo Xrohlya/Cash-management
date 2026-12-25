@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -7,10 +8,15 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
+# All financial dates use the same local clock on macOS and Render. Existing rows stay untouched.
+os.environ["TZ"] = os.getenv("CASH_TIMEZONE", "Europe/Moscow")
+if hasattr(time, "tzset"):
+    time.tzset()
+
 BOT_NAME = os.getenv("BOT_NAME", "Мой Бюджет").strip() or "Мой Бюджет"
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip().rstrip("/")
-WEBAPP_RELEASE = "20261022-1"
+WEBAPP_RELEASE = "20261225-1"
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SQLITE_PATH = Path(os.getenv("SQLITE_PATH", str(BASE_DIR / "data" / "budget.db"))).expanduser()
 

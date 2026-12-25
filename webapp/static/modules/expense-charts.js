@@ -1,4 +1,4 @@
-import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261128-1";
+import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261225-1";
 
 let library, latest, range = 14;
 const charts = new Map();
@@ -16,7 +16,7 @@ function loadLibrary() {
 }
 
 function visible() {
-  return !document.getElementById("tab-expenses").hidden && !document.hidden;
+  return !document.getElementById("tab-analytics").hidden && !document.hidden;
 }
 
 function draw(id, items, option, echarts) {
@@ -69,7 +69,7 @@ export function renderExpenseCharts(analytics) {
 }
 
 document.addEventListener("cash:tab", (event) => {
-  if (event.detail === "expenses") requestAnimationFrame(render);
+  if (event.detail === "analytics") requestAnimationFrame(render);
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 document.getElementById("chart-range").addEventListener("change", (event) => {

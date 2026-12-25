@@ -140,3 +140,10 @@ async def cb_help(callback: CallbackQuery):
     except Exception:
         logging.warning("Telegram operation failed", exc_info=True)
     await answer_callback(callback)
+
+
+@router.callback_query(F.data == "budget_details")
+async def cb_budget_details(callback: CallbackQuery):
+    from services.budget import detailed_status
+    await answer_callback(callback)
+    await edit_interface(callback, detailed_status(callback.from_user.id))

@@ -26,7 +26,7 @@ const kindLabels = {
 const operation = { kind: "expense" };
 let toastTimer;
 
-const tabs = new Set(["budget", "expenses", "plans", "settings", "pets"]);
+const tabs = new Set(["budget", "expenses", "analytics", "plans", "settings", "pets"]);
 
 function selectTab(tabName, remember = true) {
   const selected = tabs.has(tabName) ? tabName : "budget";

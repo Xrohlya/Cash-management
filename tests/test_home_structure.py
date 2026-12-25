@@ -30,7 +30,8 @@ class HomeStructureTests(unittest.TestCase):
 
     def test_four_main_tabs_and_separate_settings(self):
         tabs = [attrs["data-tab-target"] for _, attrs in self.elements if attrs.get("role") == "tab"]
-        self.assertEqual(tabs, ["budget", "expenses", "plans", "pets"])
+        self.assertEqual(tabs, ["budget", "expenses", "analytics", "plans"])
+        self.assertEqual(self.by_id["nav-pets"][1]["data-tab-target"], "pets")
         self.assertEqual(self.by_id["nav-settings"][1]["data-tab-target"], "settings")
 
     def test_single_transfer_form_and_collapsible_wallet_panels(self):
