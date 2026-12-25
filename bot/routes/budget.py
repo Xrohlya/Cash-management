@@ -147,3 +147,13 @@ async def cb_budget_details(callback: CallbackQuery):
     from services.budget import detailed_status
     await answer_callback(callback)
     await edit_interface(callback, detailed_status(callback.from_user.id))
+
+
+@router.callback_query(F.data == "payments")
+async def cb_payments(callback: CallbackQuery):
+    from services.budget import payments_status
+    from bot.keyboards import _section_menu
+    from aiogram.types import InlineKeyboardButton
+    await answer_callback(callback)
+    await edit_interface(callback, payments_status(callback.from_user.id),
+        reply_markup=_section_menu([InlineKeyboardButton(text="↻ Обновить",callback_data="payments")]))

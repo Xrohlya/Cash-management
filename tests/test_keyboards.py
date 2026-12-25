@@ -13,12 +13,13 @@ class MainMenuTest(unittest.TestCase):
         finally:
             keyboards.WEBAPP_URL = original_url
 
-        self.assertTrue(rows[0][0].web_app.url.endswith("&action=expense"))
-        self.assertTrue(rows[0][1].web_app.url.endswith("&action=income"))
-        self.assertTrue(rows[1][0].web_app.url.endswith("&action=transfer"))
+        self.assertEqual(rows[0][0].callback_data,"quick:expense")
+        self.assertIsNone(rows[0][0].web_app)
+        self.assertEqual(rows[0][1].callback_data,"quick:income")
+        self.assertEqual(rows[1][0].callback_data,"quick:transfer")
         self.assertEqual(rows[1][1].callback_data,"history")
         self.assertEqual(rows[2][0].web_app.url, f"https://example.com?v={WEBAPP_RELEASE}")
-        self.assertEqual([[b.callback_data for b in row] for row in rows[3:]], [["today","status"],["budget_details","help"]])
+        self.assertEqual([[b.callback_data for b in row] for row in rows[3:]], [["today","status"],["payments","budget_details"],["help"]])
 
     def test_nested_actions_have_budget_return(self):
         for menu, expected in ((keyboards.help_menu, ["clear_chat"]),

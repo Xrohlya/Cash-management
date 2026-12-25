@@ -1,7 +1,7 @@
-import { recurringDay, api, showToast } from "./core.js?v=20261225-1";
-import { load } from "./dashboard.js?v=20261225-1";
-import { requestConfirmation } from "./ui.js?v=20261225-1";
-import { renderRecurring } from "./recurring.js?v=20261225-1";
+import { recurringDay, api, showToast } from "./core.js?v=20261225-2";
+import { load } from "./dashboard.js?v=20261225-2";
+import { requestConfirmation } from "./ui.js?v=20261225-2";
+import { renderRecurring } from "./recurring.js?v=20261225-2";
 
 function initRecurringActions() {
   document.getElementById("recurring-form").addEventListener("submit", async (event) => {

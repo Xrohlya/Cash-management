@@ -44,6 +44,9 @@ CATEGORY_ALIASES = {
 def normalize_new_expense_category(description):
     from services.text_matching import category_suggestion
 
+    explicit = " ".join((description or "").casefold().split())
+    if explicit in {"интернет","связь","телефон","квартира"}:
+        return explicit.capitalize()
     category = normalize_expense_category(description)
     if category in CATEGORY_ALIASES.values():
         return category

@@ -66,3 +66,18 @@ main { padding-bottom:max(28px,env(safe-area-inset-bottom),var(--tg-content-bott
 #tab-expenses .history { padding-bottom:50px; }
 .history-item .history-edit { display:inline-flex;min-height:36px;align-items:center; }
 .history-item { padding:12px 0; }
+
+.payment-overview{padding:16px 18px;border-bottom:1px solid var(--line);}
+.payment-overview h2{margin-bottom:0;font-size:17px;}
+.payment-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);}
+.payment-row>div{min-width:0;}
+.payment-row strong{display:block;overflow-wrap:anywhere;}
+.payment-row small{display:block;margin-top:3px;color:var(--muted);font-size:12px;}
+.payment-row b{white-space:nowrap;font-size:14px;}
+.payment-row b[data-state="paid"]{color:var(--positive);}
+.payment-row b[data-state="planned"]{color:var(--text);}
+.payment-row b[data-state="overdue"]{color:var(--gold);}
+.payment-overview .form-hint{margin-bottom:0;}
+.payment-total{font-weight:650;margin:12px 0 0;color:var(--text);}
+.payment-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);}
+.payment-details p{font-size:12px;color:var(--muted);}

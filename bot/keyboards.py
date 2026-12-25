@@ -4,18 +4,16 @@ from config.settings import WEBAPP_URL, versioned_webapp_url
 
 
 def main_menu():
-    rows = []
+    rows = [
+        [InlineKeyboardButton(text="− Расход",callback_data="quick:expense"),
+         InlineKeyboardButton(text="+ Доход",style="success",callback_data="quick:income")],
+        [InlineKeyboardButton(text="↔ Перевод",callback_data="quick:transfer"),
+         InlineKeyboardButton(text="📋 История",callback_data="history")],
+    ]
     if WEBAPP_URL:
-        url = versioned_webapp_url(WEBAPP_URL)
-        rows.append([InlineKeyboardButton(text="− Расход", web_app=WebAppInfo(url=url+"&action=expense")),
-                     InlineKeyboardButton(text="+ Доход", style="success", web_app=WebAppInfo(url=url+"&action=income"))])
-        rows.append([InlineKeyboardButton(text="↔ Перевод", web_app=WebAppInfo(url=url+"&action=transfer")),
-                     InlineKeyboardButton(text="📋 История", callback_data="history")])
-        rows.append([InlineKeyboardButton(text="Открыть приложение", style="primary", web_app=WebAppInfo(url=url))])
-    else:
-        rows.append([InlineKeyboardButton(text="📋 История", callback_data="history")])
+        rows.append([InlineKeyboardButton(text="Открыть приложение",style="primary",web_app=WebAppInfo(url=versioned_webapp_url(WEBAPP_URL)))])
     rows.extend([[InlineKeyboardButton(text="📆 Сегодня", callback_data="today"), InlineKeyboardButton(text="↻ Обновить", callback_data="status")],
-                 [InlineKeyboardButton(text="Подробнее", callback_data="budget_details"), InlineKeyboardButton(text="❓ Помощь", callback_data="help")]])
+                 [InlineKeyboardButton(text="🏠 Платежи", callback_data="payments"), InlineKeyboardButton(text="Подробнее", callback_data="budget_details")], [InlineKeyboardButton(text="❓ Помощь", callback_data="help")]])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 

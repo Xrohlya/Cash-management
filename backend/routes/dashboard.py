@@ -8,6 +8,7 @@ from backend.auth import current_user
 from backend.payloads import analytics_payload, state
 from fastapi import APIRouter
 from database.ledger_view import ledger_view, annotate_history
+from database.payment_overview import payment_overview
 
 router = APIRouter()
 
@@ -44,6 +45,7 @@ def api_dashboard(user_id: int = Depends(current_user)):
         "accounts": [dict(row) for row in list_extra_accounts(user_id)],
         "refundable_expenses": refundable_expenses(user_id),
     }
+    result["payments"] = payment_overview(user_id,date.fromisoformat(current_state["period_start"]),date.fromisoformat(current_state["period_end"])+timedelta(days=1))
     result["planning"] = planning_payload(user_id, current_state, result["radar"], result["analytics"])
     return result
 

@@ -1,4 +1,4 @@
-import { financialDay, targetBalance, money } from "./core.js?v=20261225-1";
+import { financialDay, targetBalance, money } from "./core.js?v=20261225-2";
 
 function renderState(state) {
   document.getElementById("available").textContent = money(state.available);

@@ -1,7 +1,7 @@
-import { renderState } from "./budget.js?v=20261225-1";
-import { telegram, operationLabels, operation, api, showToast } from "./core.js?v=20261225-1";
-import { load } from "./dashboard.js?v=20261225-1";
-import { createRequestGuard } from "./request-guard.js?v=20261225-1";
+import { renderState } from "./budget.js?v=20261225-2";
+import { telegram, operationLabels, operation, api, showToast } from "./core.js?v=20261225-2";
+import { load } from "./dashboard.js?v=20261225-2";
+import { createRequestGuard } from "./request-guard.js?v=20261225-2";
 
 function initOperationsActions() {
   const requestGuard=createRequestGuard("operation",telegram);
@@ -27,7 +27,7 @@ function initOperationsActions() {
   });
   function updateControls() {
     const saving = operation.kind === "save";
-    document.getElementById("expense-wallet-control").hidden = operation.kind !== "expense";
+    document.getElementById("expense-wallet-control").hidden = !["expense","rent"].includes(operation.kind);
     document.getElementById("quick-expenses").hidden = operation.kind !== "expense";
     document.getElementById("operation-receipt-control").hidden = saving;
     document.getElementById("operation-description-control").hidden = saving;
@@ -81,6 +81,11 @@ function initOperationsActions() {
       }
       if (operation.kind === "expense") payload.wallet = document.getElementById("expense-wallet").value;
       let endpoint = operation.kind === "expense" ? "/api/wallets/expense" : `/api/${operation.kind}`;
+      if(operation.kind==="rent"){
+        payload.description="Квартира";
+        const selected=document.getElementById("expense-wallet").value;
+        if(selected && selected!=="main"){endpoint="/api/wallets/expense";payload.wallet=selected;}
+      }
       if (operation.kind === "save") {
         const destination = document.getElementById("save-destination").value;
         payload.description = "Накопления";

@@ -1,4 +1,4 @@
-import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261225-1";
+import { dailyData, dailyOption, categoriesOption } from "./chart-options.js?v=20261225-2";
 
 let library, latest, range = 14;
 const charts = new Map();

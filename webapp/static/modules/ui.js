@@ -1,4 +1,4 @@
-import { showToast } from "./core.js?v=20261225-1";
+import { showToast } from "./core.js?v=20261225-2";
 
 export function element(tag, className = "", text = "") {
   const node = document.createElement(tag);

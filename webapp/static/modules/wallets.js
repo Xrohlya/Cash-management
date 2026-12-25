@@ -1,8 +1,8 @@
-import { api, money, showToast, telegram } from "./core.js?v=20261225-1";
-import { bindForm, requestConfirmation } from "./ui.js?v=20261225-1";
-import { load } from "./dashboard.js?v=20261225-1";
-import { createRequestGuard } from "./request-guard.js?v=20261225-1";
-import { revealBudgetSection } from "./home-navigation.js?v=20261225-1";
+import { api, money, showToast, telegram } from "./core.js?v=20261225-2";
+import { bindForm, requestConfirmation } from "./ui.js?v=20261225-2";
+import { load } from "./dashboard.js?v=20261225-2";
+import { createRequestGuard } from "./request-guard.js?v=20261225-2";
+import { revealBudgetSection } from "./home-navigation.js?v=20261225-2";
 
 function fillSelect(id, options) {
   const select = document.getElementById(id);

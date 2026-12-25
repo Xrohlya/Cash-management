@@ -1,4 +1,4 @@
-import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261225-1";
+import { kindLabels, money, shortDate, operationWord } from "./core.js?v=20261225-2";
 
 let fullHistory=[];
 function filterHistory(items, account) {

@@ -1,5 +1,5 @@
-import { api, showToast } from "./core.js?v=20261225-1";
-import { load } from "./dashboard.js?v=20261225-1";
+import { api, showToast } from "./core.js?v=20261225-2";
+import { load } from "./dashboard.js?v=20261225-2";
 
 function initHistoryActions() {
   document.getElementById("history").addEventListener("click", (event) => {
